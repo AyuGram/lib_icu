@@ -12,6 +12,13 @@ add_library(ayugram::lib_icu ALIAS icu_regex_minimal)
 set_property(TARGET icu_regex_minimal PROPERTY CXX_STANDARD 17)
 set_property(TARGET icu_regex_minimal PROPERTY CXX_STANDARD_REQUIRED ON)
 
+# keep the embedded ICU from interposing system ICU (WebKitGTK on Linux)
+set_target_properties(icu_regex_minimal PROPERTIES
+    C_VISIBILITY_PRESET hidden
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
+
 get_filename_component(src_loc . REALPATH)
 
 nice_target_sources(icu_regex_minimal ${src_loc}
