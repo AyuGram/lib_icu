@@ -12,21 +12,12 @@ add_library(ayugram::lib_icu ALIAS icu_regex_minimal)
 set_property(TARGET icu_regex_minimal PROPERTY CXX_STANDARD 17)
 set_property(TARGET icu_regex_minimal PROPERTY CXX_STANDARD_REQUIRED ON)
 
-# Hide the exported symbols of the embedded minimal ICU. On Linux the
-# Telegram executable links this library statically and its symbols end
-# up in the executable's dynamic symbol table (~220 u_* symbols are
-# visible via `nm -D` on the shipped 7.2.9 binary). When WebKitGTK is
-# dlopen'ed into the same process (webview / mini apps), the dynamic
-# linker resolves the webview's udata/ures/ucal references starting from
-# the main executable, so JavaScriptCore binds to this stripped-down ICU
-# copy instead of the system libicuuc it was linked against — and aborts
-# in JSC::initializeAvailableTimeZones (no full timezone tables in the
-# minimal data set), killing every mini app with SIGABRT. Hidden
-# visibility does not affect AyuGram's own calls (resolved at static
-# link time), it only stops the symbol leak into the process.
-set_property(TARGET icu_regex_minimal PROPERTY C_VISIBILITY_PRESET hidden)
-set_property(TARGET icu_regex_minimal PROPERTY CXX_VISIBILITY_PRESET hidden)
-set_property(TARGET icu_regex_minimal PROPERTY VISIBILITY_INLINES_HIDDEN YES)
+# keep the embedded ICU from interposing system ICU (WebKitGTK on Linux)
+set_target_properties(icu_regex_minimal PROPERTIES
+    C_VISIBILITY_PRESET hidden
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+)
 
 get_filename_component(src_loc . REALPATH)
 
